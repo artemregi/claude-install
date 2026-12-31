@@ -1,244 +1,141 @@
-# Как установить Claude Code на Mac и Windows
+# claude-install
 
-Одна команда ставит Claude Code, всё нужное для его работы и сама чинит частые ошибки. Ничего тяжёлого не нужно: ни Homebrew, ни Node.js, ни Python.
+**English** · [Русский](README.ru.md)
 
-Делай шаги по порядку. Текст в серых блоках копируй целиком: наведи мышку на блок, справа появится кнопка копирования.
+[![test](https://github.com/artemregi/claude-install/actions/workflows/test.yml/badge.svg)](https://github.com/artemregi/claude-install/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
----
+One command that installs [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and repairs the things that usually break on real machines. Built for people who have never opened a terminal: small business owners, bloggers, students.
 
-## Что нужно заранее
+![claude-install --check](img/demo.gif)
 
-- Mac на macOS 13 или новее, или Windows 10/11 (64-битная).
-- Подписка Claude Pro или Max на claude.ai. На бесплатном тарифе Claude Code не работает.
-- Интернет. Claude работает не во всех странах, список: [anthropic.com/supported-countries](https://www.anthropic.com/supported-countries).
+## Install
 
----
-
-## Шаг 1. Установка · 3 минуты
-
-### Mac
-
-1. Нажми Cmd + пробел, набери «Терминал», нажми Enter.
-2. Вставь команду (Cmd + V) и нажми Enter:
-   ```
-   curl -fsSL https://raw.githubusercontent.com/artemregi/claude-install/main/mac.sh | bash
-   ```
-3. Дождись надписи **Готово.** Если попросит пароль от Mac: вводи, символы не видны, это нормально.
-4. Закрой Терминал: Cmd + Q.
-
-### Windows
-
-1. Нажми Пуск, набери PowerShell, открой. Не «Командная строка», а именно PowerShell.
-2. Вставь команду (правый клик мышкой или Ctrl + V) и нажми Enter:
-   ```
-   irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1 | iex
-   ```
-3. Дождись надписи **Готово.** Если Windows спросит разрешение, нажми «Да».
-4. Закрой PowerShell: крестик в углу окна.
-
-Если PowerShell не открывается или пишет красную ошибку на первой же команде: нажми Win + R, вставь команду ниже и нажми Enter.
-```
-powershell -NoExit -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1 | iex"
+**macOS, Linux, WSL** (Terminal):
+```bash
+curl -fsSL https://raw.githubusercontent.com/artemregi/claude-install/main/install.sh | bash
 ```
 
-### Что делает команда
+**Windows 10/11** (PowerShell, not Command Prompt):
+```powershell
+irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1 | iex
+```
 
-| | Mac | Windows |
+Then close the window, open it again and type `claude`.
+
+You need a Claude Pro or Max subscription (Claude Code does not work on the free plan) and a country where [Claude is available](https://www.anthropic.com/supported-countries).
+
+## Why not just the official installer?
+
+The installer used here *is* the official one (`claude.ai/install.sh` / `install.ps1`). What this project adds is everything around it that beginners get stuck on:
+
+| Checks and fixes | macOS | Linux / WSL | Windows |
+|---|:-:|:-:|:-:|
+| Free disk space | ✅ | ✅ | ✅ |
+| Access to the Claude server: tells apart "no internet", "country not supported (403)", "network intercepts HTTPS", proxy | ✅ | ✅ | ✅ |
+| Installs Claude Code with the official installer, retries once | ✅ | ✅ | ✅ |
+| Already installed: checks that it starts, updates it, reinstalls a broken binary | ✅ | ✅ | ✅ |
+| Adds `claude` to `PATH` (`.zshrc`, `.bash_profile`, `.bashrc`, user `Path`) | ✅ | ✅ | ✅ |
+| Removes an old npm copy that shadows the native one | ✅ | ✅ | ✅ |
+| Warns when another copy of `claude` starts first | ✅ | ✅ | ✅ |
+| Warns when `ANTHROPIC_API_KEY` overrides the subscription ("Invalid API key") | ✅ | ✅ | ✅ |
+| Fixes folders owned by root after an install with `sudo` (EACCES) | ✅ | ✅ | |
+| Installs Git for Windows per user, no admin, sets `CLAUDE_CODE_GIT_BASH_PATH` | | | ✅ |
+| Allows scripts in PowerShell ("running scripts is disabled") | | | ✅ |
+| Enables TLS 1.2 on old PowerShell ("could not create SSL/TLS secure channel") | | | ✅ |
+| Detects claude.exe removed by an antivirus | | | ✅ |
+| Warns about spaces or non-Latin letters in the user folder path | | | ✅ |
+| Warns about Windows npm leaking into WSL and working in `/mnt/c` | | ✅ | |
+
+Safe to run again and again: what works is left alone. Messages are in English or Russian, picked from the system language.
+
+## Check only, and a report for support
+
+Nothing is changed; the script shows what is broken and prints a short report. The report contains no keys, passwords or home folder paths, so it is safe to paste into a chat or an issue.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/artemregi/claude-install/main/install.sh | bash -s -- --report
+```
+```powershell
+$env:CLAUDE_INSTALL_MODE='report'; irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1 | iex
+```
+
+```
+----- claude-install report -----
+claude-install 1.0.0 | mode: check | lang: en
+os: macOS 26.3.1 | arch: arm64 | shell: zsh
+disk free: 11398 MB | proxy: no
+network: ok | latest: 2.1.358 | http: 200 | curl: 0
+claude: 2.1.358 (Claude Code) | first in PATH: ~/.local/bin/claude
+npm copy: no | shell config: .zshrc=yes .bash_profile=yes
+ANTHROPIC_API_KEY: not set
+problems: none
+---------------------------------
+```
+
+| Option | macOS / Linux (`bash -s -- …`) | Windows |
 |---|---|---|
-| Проверяет интернет и доступ к серверу Claude | ✅ | ✅ |
-| Ставит Claude Code официальным установщиком | ✅ | ✅ |
-| Если Claude уже стоит: проверяет, что он запускается, и обновляет | ✅ | ✅ |
-| Прописывает команду `claude`, чтобы она находилась | ✅ | ✅ |
-| Ставит Git, без которого Claude на Windows не работает | | ✅ |
-| Разрешает запуск команд в PowerShell | | ✅ |
-| Чинит права на папки после установки через sudo | ✅ | |
-| Убирает старую версию Claude из npm, которая мешает новой | ✅ | ✅ |
-| Предупреждает, если ключ API перебивает подписку | ✅ | ✅ |
+| Only diagnose | `--check` | `-Check` or `$env:CLAUDE_INSTALL_MODE='check'` |
+| Diagnose and print a report | `--report` | `-Report` or `$env:CLAUDE_INSTALL_MODE='report'` |
+| Language | `--lang en` / `--lang ru` | `-Lang en` or `$env:CLAUDE_INSTALL_LANG='en'` |
 
-В конце печатает проверку: каждая строка с ✅ (Mac) или [OK] (Windows). Команду можно запускать сколько угодно раз: что работает, она не трогает.
-
----
-
-## Шаг 2. Первый запуск и вход · 5 минут
-
-**Сначала главное.** Claude Code: это не приложение Claude с полем «Напишите сообщение». Он работает внутри окна Терминала (Mac) или PowerShell (Windows). Если в этом окне видишь надпись Claude Code: это он и есть.
-
-В этом окне почти всё делается клавишами:
-- стрелки ↑ ↓: передвинуть значок `❯` на нужный вариант;
-- Enter: выбрать вариант, на котором стоит `❯`;
-- вставить текст: Mac Cmd + V, Windows Ctrl + V или правый клик мышкой.
-
-### 2.1. Открой окно и запусти Claude
-
-- **Mac:** Cmd + пробел, набери «Терминал», Enter.
-- **Windows:** Пуск, набери PowerShell, открой.
-
-Напиши `claude` маленькими латинскими буквами и нажми Enter:
-```
-claude
+On Windows, options other than environment variables need the scriptblock form:
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1))) -Check -Lang en
 ```
 
-### 2.2. Цвет текста
+Installation failed? Open an [Installation failed issue](https://github.com/artemregi/claude-install/issues/new?template=install-failed.yml) and paste the report.
 
-Экран «Choose the text style». Ничего не меняй, нажми **Enter**.
+## Tested on every change
 
-![Выбор цвета текста: просто Enter](img/01_tema.png)
+[GitHub Actions](.github/workflows/test.yml) runs the installer on clean macOS, Ubuntu and Windows (Windows PowerShell 5.1) machines on every push and every Monday, so a new Claude Code release that breaks installation shows up within a week. Scenarios:
 
-### 2.3. Способ входа
+1. `--check` on a clean machine reports problems and changes nothing
+2. First install over an old npm copy: Claude runs, npm copy removed, `PATH` set
+3. Second run: nothing reinstalled, `PATH` not duplicated
+4. Broken `PATH` is detected by `--check` and repaired; a fresh shell finds `claude`
+5. Broken binary is reinstalled (macOS, Linux)
+6. The report never contains the API key or the home folder
+7. Russian output
 
-Экран «Select login method». Значок `❯` уже стоит на **1. Claude account with subscription**, нажми **Enter**.
+Scripts are linted with [ShellCheck](https://www.shellcheck.net/) and [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer).
 
-![Способ входа: первый вариант, Enter](img/02_vhod.png)
+## First launch
 
-Откроется браузер с сайтом Claude:
-1. Войди в аккаунт, где оплачена подписка Pro или Max.
-2. Нажми **Authorize**.
-3. Вернись в окно Терминала или PowerShell.
+1. Type `claude` and press Enter.
+2. "Choose the text style": press Enter.
+3. "Select login method": **1. Claude account with subscription**, Enter. Sign in in the browser and click **Authorize**.
+4. "Accessing workspace": the cursor starts on **No, exit**. Press **↓** to **Yes, I trust this folder**, then Enter. This is where most beginners get stuck: Enter right away closes Claude.
 
-Если браузер не открылся: в окне будет длинная ссылка. Скопируй её целиком и открой в браузере. Если сайт покажет код, скопируй его, вставь в окно с Claude и нажми Enter.
+Screenshots of every step are in the [Russian guide](README.ru.md#шаг-2-первый-запуск-и-вход--5-минут).
 
-Дальше могут появиться ещё 1-2 экрана на английском: «Login successful», заметки о безопасности, настройка терминала. На каждом нажми **Enter**.
+## Common errors
 
-### 2.4. Доверие папке: здесь все ошибаются
+| Error | What to do |
+|---|---|
+| `command not found: claude` / `'claude' is not recognized` | Run the install command again, then fully close the terminal (Cmd + Q on Mac) and open it again |
+| `Claude Code on Windows requires git-bash` | Run the command: it installs Git and tells Claude where it is |
+| `running scripts is disabled on this system` | Run the command, or `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force` |
+| `403`, `not available in your region`, server does not respond | Claude is not available in your country or the network blocks it. Try another network |
+| `EACCES`, `permission denied` (Mac) | Run the command: it asks for your Mac password and fixes folder owners |
+| `Invalid API key · Please run /login` | `ANTHROPIC_API_KEY` overrides your subscription; the command shows where it is set |
+| Antivirus removed `claude.exe` | Add `%USERPROFILE%\.local\bin` to the antivirus exclusions and run the command |
 
-Экран «Accessing workspace»: Claude спрашивает, можно ли ему работать в этой папке.
+More errors with explanations: [Russian guide](README.ru.md#если-что-то-не-работает).
 
-Значок `❯` стоит на **No, exit**. Если сразу нажать Enter, Claude закроется.
+## Uninstall
 
-![Так неправильно: ❯ стоит на No, exit](img/03_papka_net.png)
-
-Нажми **стрелку вниз ↓**, значок `❯` встанет на **Yes, I trust this folder**. Теперь **Enter**.
-
-![Так правильно: ❯ на Yes, I trust this folder](img/04_papka_da.png)
-
-### 2.5. Claude открыт
-
-Наверху рыжий значок и **Claude Code**, внизу строка со значком `❯`. В эту строку пишешь задания и нажимаешь Enter.
-
-![Claude открыт и готов к работе](img/05_gotovo.png)
-
-Когда Claude попросит разрешение запустить команду, выбирай **Yes**. Чтобы не нажимать каждый раз: **Yes, and don't ask again**.
-
----
-
-## Как работать дальше
-
-- **Открыть Claude в нужной папке.** В Терминале или PowerShell сначала перейди в папку, потом запусти Claude. Например, папка на рабочем столе:
-  ```
-  cd ~/Desktop/моя-папка
-  ```
-  ```
-  claude
-  ```
-- **Продолжить вчерашний разговор:** `claude --continue`
-- **Остановить Claude, пока он работает:** Esc.
-- **Выйти из Claude:** напиши `/exit` или нажми Ctrl + C два раза.
-- **Обновления** ставятся сами. Вручную: `claude update`
-- **Самопроверка Claude:** `claude doctor`
-
----
-
-## Если что-то не работает
-
-**Сначала всегда:** запусти команду из шага 1 ещё раз. Она сама находит и чинит большинство поломок. Потом закрой окно и открой заново.
-
-Не помогло: найди свою ошибку ниже.
-
-### Команда claude не находится
-
-Mac: `zsh: command not found: claude`. Windows: `claude : Имя "claude" не распознано` или `'claude' is not recognized`.
-
-1. Запусти команду из шага 1.
-2. **Закрой окно полностью** (Mac: Cmd + Q, не просто крестик) и открой заново. Старое окно новую команду не увидит.
-
-### Claude Code on Windows requires git-bash
-
-Запусти команду из шага 1: она поставит Git и укажет Claude, где он лежит. Если Git не поставился сам, скачай его с [git-scm.com/download/win](https://git-scm.com/download/win), в установщике везде жми Next, потом снова команду из шага 1.
-
-### Выполнение сценариев отключено в этой системе
-
-Запусти команду из шага 1, она это разрешит. Или вставь в PowerShell:
-```
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
-```
-
-### Не удаётся создать защищённый канал SSL/TLS
-
-Старый PowerShell. Запусти команду через Win + R (вторая команда в шаге 1 для Windows). Не помогло: обнови Windows через «Центр обновления».
-
-### Сервер Claude не отвечает, 403, «not available in your region»
-
-Claude недоступен в твоей стране или сеть блокирует его (рабочий, школьный, гостиничный Wi-Fi). Проверь страну в [списке](https://www.anthropic.com/supported-countries). Попробуй другую сеть, например раздай интернет с телефона.
-
-### curl: Could not resolve host, долго грузится и обрывается
-
-Нет интернета или он нестабильный. Проверь, открываются ли сайты в браузере, и запусти команду ещё раз.
-
-### Антивирус удалил claude.exe или ругается на него
-
-Добавь в исключения антивируса папку `C:\Users\ТВОЁ_ИМЯ\.local\bin` и запусти команду из шага 1.
-
-### permission denied, EACCES (Mac)
-
-Когда-то ставили что-то через `sudo`, и папки стали чужими. Запусти команду из шага 1: она попросит пароль от Mac и вернёт права.
-
-### Invalid API key · Please run /login
-
-На компьютере прописан ключ `ANTHROPIC_API_KEY`, и он перебивает подписку. Команда из шага 1 покажет, где он, и как его убрать. Потом в Claude напиши `/login`.
-
-### Mac просит пароль: «claude хочет использовать данные из связки ключей»
-
-Введи пароль от Mac и нажми **Всегда разрешать**. Тогда больше не спросит.
-
-### Браузер не открывается при входе, вход не проходит
-
-- Скопируй ссылку из окна Claude целиком и открой в браузере вручную.
-- Проверь, что входишь в тот аккаунт, где оплачена подписка.
-- Сбросить вход: в Claude напиши `/logout`, потом `/login`.
-
-### Claude is not included in your plan, нужна подписка
-
-Бесплатного тарифа мало. Нужна Pro или Max на [claude.ai](https://claude.ai/upgrade).
-
-### Claude закрылся сразу после запуска
-
-Скорее всего на экране «Accessing workspace» Enter нажат на **No, exit**. Набери `claude` ещё раз и сначала нажми стрелку вниз (пункт 2.4).
-
-### Configuration error in ~/.claude.json
-
-Испорчен файл настроек. В этом же окне выбери пункт **Reset with default configuration** и нажми Enter. Потом войди заново.
-
-### Usage limit reached, limit resets at …
-
-Закончился лимит сообщений на подписке. Он сбросится в указанное время. Чаще упираешься: подписка Max.
-
-### Claude отвечает на вставленную команду как на вопрос
-
-Команды из этой инструкции вставляются в обычный Терминал или PowerShell, а не внутрь Claude. Выйди из Claude (`/exit`) и вставь заново.
-
-### Не вставляется текст
-
-- Mac: Cmd + V.
-- Windows: правый клик мышкой в окне. Ctrl + V работает в новых версиях Windows.
-
-### Русские буквы в окне Windows показываются квадратиками
-
-На работу не влияет. Удобнее работать в **Терминале Windows**: Пуск, набери «Терминал».
-
----
-
-## Переустановить с нуля
-
-Удаляет Claude и его настройки. Потом нужно заново войти.
-
-**Mac**, в Терминале:
-```
+```bash
 rm -rf ~/.local/bin/claude ~/.local/share/claude ~/.claude ~/.claude.json
 ```
-
-**Windows**, в PowerShell:
-```
+```powershell
 Remove-Item -Recurse -Force "$env:USERPROFILE\.local\bin\claude.exe", "$env:USERPROFILE\.local\share\claude", "$env:USERPROFILE\.claude", "$env:USERPROFILE\.claude.json" -ErrorAction SilentlyContinue
 ```
 
-Потом снова команда из шага 1.
+## Contributing
+
+Found a machine where it fails? Open an issue with the `--report` output. Pull requests that add a new check need a test scenario in [`tests/`](tests). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.

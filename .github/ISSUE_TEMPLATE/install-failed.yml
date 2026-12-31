@@ -1,0 +1,39 @@
+name: "Не получилось установить / Installation failed"
+description: "Claude Code не поставился или не запускается / Claude Code did not install or does not start"
+labels: ["install-failed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Запусти проверку с отчётом и вставь отчёт ниже. В отчёте нет ключей и паролей.
+        Run the check with a report and paste it below. The report has no keys or passwords.
+
+        **Mac / Linux:** `curl -fsSL https://raw.githubusercontent.com/artemregi/claude-install/main/install.sh | bash -s -- --report`
+
+        **Windows:** `$env:CLAUDE_INSTALL_MODE='report'; irm https://raw.githubusercontent.com/artemregi/claude-install/main/windows.ps1 | iex`
+  - type: textarea
+    id: report
+    attributes:
+      label: "Отчёт / Report"
+      description: "Всё от `----- claude-install report -----` до линии внизу / Everything from `----- claude-install report -----` to the closing line"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "Что пошло не так / What went wrong"
+      description: "Что ты делал и какую ошибку увидел / What you did and which error you saw"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Система / System"
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - WSL
+    validations:
+      required: true

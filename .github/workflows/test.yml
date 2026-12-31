@@ -1,0 +1,57 @@
+name: test
+
+# Runs on every change and once a week, so a new Claude Code release that breaks
+# the installer is caught even when this repository does not change.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck install.sh mac.sh tests/unix.sh
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $r  = @(Invoke-ScriptAnalyzer -Path windows.ps1 -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error,Warning)
+          # The tests call the installer with Invoke-Expression on purpose: that is how users run it.
+          $r += @(Invoke-ScriptAnalyzer -Path tests/windows.ps1 -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error,Warning -ExcludeRule PSAvoidUsingInvokeExpression)
+          $r | Format-Table RuleName, ScriptName, Line, Message -Wrap
+          if ($r.Count) { exit 1 }
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: End-to-end scenarios
+        run: bash tests/unix.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: End-to-end scenarios (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\tests\windows.ps1
