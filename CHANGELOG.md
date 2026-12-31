@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- CI scenario: Windows user folder with Cyrillic letters and a space (`C:\Users\Иван Тест`). Installation and `claude --version` work; the script only warns.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added
