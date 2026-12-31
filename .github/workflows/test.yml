@@ -27,7 +27,9 @@ jobs:
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
           $r  = @(Invoke-ScriptAnalyzer -Path windows.ps1 -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error,Warning)
           # The tests call the installer with Invoke-Expression on purpose: that is how users run it.
-          $r += @(Invoke-ScriptAnalyzer -Path tests/windows.ps1 -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error,Warning -ExcludeRule PSAvoidUsingInvokeExpression)
+          foreach ($t in 'tests/windows.ps1', 'tests/windows-cyrillic.ps1') {
+            $r += @(Invoke-ScriptAnalyzer -Path $t -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error,Warning -ExcludeRule PSAvoidUsingInvokeExpression)
+          }
           $r | Format-Table RuleName, ScriptName, Line, Message -Wrap
           if ($r.Count) { exit 1 }
 
@@ -55,3 +57,11 @@ jobs:
       - name: End-to-end scenarios (Windows PowerShell 5.1)
         shell: powershell
         run: .\tests\windows.ps1
+
+  windows-cyrillic-profile:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: User folder with Cyrillic letters and a space
+        shell: powershell
+        run: .\tests\windows-cyrillic.ps1
